@@ -12,7 +12,7 @@ Adds a fourth drag-and-drop destination, "Use as Reference Image", next to the e
 Dropped images (files, or images dragged from the page / another browser tab) are added to the
 end of the reference image list; existing reference images are kept.
 
-Reference images are only used by models that support them (such as Flux Klien).
+Reference images are only used by models that support them (such as Flux Klein).
 */
 
 (function() { "use strict"
