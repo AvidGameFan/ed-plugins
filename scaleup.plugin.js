@@ -1,6 +1,6 @@
 /**
  * Scale Up
- * v.3.4.10, last updated: 10/26/2026
+ * v.3.5.0, last updated: 11/4/2026
  * By Gary W.
  * 
  * Scaling up, maintaining close ratio, with img2img to increase resolution of output.
@@ -1051,12 +1051,39 @@ function onScaleUpMAXFilter(origRequest, image) {
 //ESRGAN or Latent upscaler, preferably 2x
 const delay = ms => new Promise(res => setTimeout(res, ms));
 
-const asyncFunctionCall = async (origRequest, image, tools) => {
+//The backend (e.g. SDKit3) may ignore the requested scale and return its model's native size (4x).
+//If so, resize the result to the requested size.
+async function resizeToScale(image, origWidthBeforeUpscale, origHeightBeforeUpscale, scale) {
+  try {
+    await image.decode();
+  } catch (e) {
+    return;
+  }
+  const targetWidth = Math.round(origWidthBeforeUpscale * scale);
+  const targetHeight = Math.round(origHeightBeforeUpscale * scale);
+  if (image.naturalWidth === targetWidth && image.naturalHeight === targetHeight) {
+    return;
+  }
+  scaleupLog('Upscaler returned ' + image.naturalWidth + 'x' + image.naturalHeight + ', resizing to ' + targetWidth + 'x' + targetHeight);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, targetWidth, targetHeight);
+  image.src = canvas.toDataURL("image/png");
+  await image.decode().catch(() => {});
+}
+
+const asyncFunctionCall = async (origRequest, image, tools, origWidthBeforeUpscale, origHeightBeforeUpscale, scale) => {
   //while the spinner tool is still visible, wait.
   while (!tools.spinner.classList.contains("displayNone"))
   {
     await delay(3000);
   }
+  await resizeToScale(image, origWidthBeforeUpscale, origHeightBeforeUpscale, scale);
   scaleUpOnce(origRequest, image, false) ;
 };
 
@@ -1065,6 +1092,8 @@ function onScaleUp2xClick(origRequest, image, e, tools) {
   //first, run the latent 2x upscale.
   let path = upscaleModelField.value;
   let scale = 2;
+  const origWidthBeforeUpscale = image.naturalWidth;
+  const origHeightBeforeUpscale = image.naturalHeight;
 
   let filterName = path.toLowerCase().includes("realesrgan") ? "realesrgan" : "latent_upscaler";
   
@@ -1074,7 +1103,7 @@ function onScaleUp2xClick(origRequest, image, e, tools) {
 
   // poll until latent upscaler finishes
 
-  asyncFunctionCall(origRequest, image, tools);
+  asyncFunctionCall(origRequest, image, tools, origWidthBeforeUpscale, origHeightBeforeUpscale, scale);
 };
 
 //Back in the days of SD 1.x, there was a benefit for increasing steps for larege img2img runs.
