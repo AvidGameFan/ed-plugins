@@ -1,6 +1,6 @@
 /**
  * Use as Reference Plugin for Easy Diffusion
- * v1.1.1, last updated: 08/19/2026
+ * v1.1.2, last updated: 12/12/2026
  * By GitHub Copilot / Gary W.
  *
  * Adds a "Use as Reference" button to each generated image.
@@ -132,6 +132,13 @@
         }
 
         addRefImage(image.src);
+
+        if (image.naturalWidth && image.naturalHeight) {
+            addImageSizeOption(image.naturalWidth);
+            addImageSizeOption(image.naturalHeight);
+            widthField.value = image.naturalWidth;
+            heightField.value = image.naturalHeight;
+        }
 
         // Safety fallback: remove displayNone in case another script hid the panel
         // between filter evaluation and click handling.
