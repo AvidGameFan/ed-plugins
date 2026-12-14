@@ -13,6 +13,7 @@ Adds a "Lasso" tool to the image editor.
 2. The copied area now floats with the pointer (no button needed); move the pointer to position it.
    - Mouse wheel rotates (Shift = fine steps). Ctrl + mouse wheel scales.
    - No wheel? Use "[" and "]" to rotate, and "-" and "=" (or "+") to scale.
+   - "H" flips horizontally and "V" flips vertically.
 3. Left-click to place it. Right-click or Escape cancels.
 
 The copy is taken from the image plus anything drawn on it. Opacity uses the editor's existing setting.
@@ -53,7 +54,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 		ctx.filter = 'none'
 		ctx.translate(p.x, p.y)
 		ctx.rotate(p.angle)
-		ctx.scale(p.scale, p.scale)
+		ctx.scale(p.scale * (p.flipX ? -1 : 1), p.scale * (p.flipY ? -1 : 1))
 		ctx.imageSmoothingQuality = 'high'
 		ctx.drawImage(p.canvas, -p.canvas.width / 2, -p.canvas.height / 2)
 		ctx.restore()
@@ -114,7 +115,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 		ctx.clearRect(0, 0, editor.width, editor.height)
 		var f = editor._lassoFloat
 		if (!f || !editor._lassoPos) return
-		var p = { canvas: getFeathered(editor, f), x: editor._lassoPos.x, y: editor._lassoPos.y, angle: f.angle, scale: f.scale }
+		var p = { canvas: getFeathered(editor, f), x: editor._lassoPos.x, y: editor._lassoPos.y, angle: f.angle, scale: f.scale, flipX: f.flipX, flipY: f.flipY }
 
 		ctx.save()
 		ctx.filter = 'none'
@@ -172,7 +173,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 		ctx.clip()
 		ctx.drawImage(editor.layers.background.canvas, 0, 0)
 		ctx.drawImage(editor.layers.drawing.canvas, 0, 0)
-		return { canvas: canvas, angle: 0, scale: 1 }
+		return { canvas: canvas, angle: 0, scale: 1, flipX: false, flipY: false }
 	}
 
 	// --- The tool ---
@@ -190,7 +191,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 				editor._lassoMode = 'place'
 				var f = editor._lassoFloat
 				// Copied by the history when the stroke starts, so undo/redo can redo the paste.
-				editor.options.lasso_payload = { canvas: getFeathered(editor, f), x: x, y: y, angle: f.angle, scale: f.scale }
+				editor.options.lasso_payload = { canvas: getFeathered(editor, f), x: x, y: y, angle: f.angle, scale: f.scale, flipX: f.flipX, flipY: f.flipY }
 			} else {
 				editor._lassoMode = 'select'
 				editor._lassoPath = [{ x: x, y: y }]
@@ -242,7 +243,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 		var optionElement = document.createElement('div')
 		optionHolder.appendChild(optionElement)
 		section.initElement(optionElement, 'lasso')
-		optionElement.title = 'Lasso: Rotate with the mouse wheel or [ and ] (hold Shift for fine steps). Scale with Ctrl + mouse wheel or - and =/+.'
+		optionElement.title = 'Lasso: Rotate with the mouse wheel or [ and ] (hold Shift for fine steps). Scale with Ctrl + mouse wheel or - and =/+. Flip with H (horizontal) and V (vertical).'
 		optionElement.addEventListener('click', function() {
 			editor.selectOption('tool', section.options.indexOf('lasso'))
 		})
@@ -337,6 +338,10 @@ while the selection is floating. Placing is undoable like any other stroke.
 				renderFloating(editor)
 			} else if (e.key === '-' || e.key === '=' || e.key === '+') {
 				f.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, e.key === '-' ? f.scale / SCALE_STEP : f.scale * SCALE_STEP))
+				renderFloating(editor)
+			} else if ((e.key === 'h' || e.key === 'H' || e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+				if (e.key.toLowerCase() === 'h') f.flipX = !f.flipX
+				else f.flipY = !f.flipY
 				renderFloating(editor)
 			} else {
 				return
