@@ -1,6 +1,6 @@
 /**
  * Scale Up
- * v.3.5.0, last updated: 11/4/2026
+ * v.3.5.1, last updated: 12/13/2026
  * By Gary W.
  * 
  * Scaling up, maintaining close ratio, with img2img to increase resolution of output.
@@ -986,6 +986,7 @@ function onScaleUpMAXClick(origRequest, image) {
 //    num_inference_steps: (isTurbo)?  (isFlux)? 15:22  :  (isFlux)? 33:75,  //large resolutions combined with large steps can cause an error
     num_inference_steps: stepsToUse(origRequest.num_inference_steps, isFlux, isTurbo, isXl),
     num_outputs: 1,
+    output_format: outputFormatField.value,  //a loaded JPEG's format must not override the UI setting
     use_vae_model: desiredVaeName(origRequest),
     use_text_encoder_model : desiredTextEncoderName(origRequest),
 
@@ -1190,6 +1191,7 @@ function scaleUpOnce(origRequest, image, doScaleUp, scalingIncrease) {
 //    num_inference_steps: (isTurbo)?  Math.min(parseInt(origRequest.num_inference_steps) + 15, (isFlux)? 15:22)
 //      : Math.min(parseInt(origRequest.num_inference_steps) + ((isFlux)? 15:25), (isFlux)? 33:75),  //large resolutions combined with large steps can cause an error
     num_outputs: 1,
+    output_format: outputFormatField.value,  //a loaded JPEG's format must not override the UI setting
     use_vae_model: desiredVaeName(origRequest),
     use_text_encoder_model : desiredTextEncoderName(origRequest),
     //??use_upscale: 'None',
@@ -2695,6 +2697,7 @@ function processRegionAtPoint(centerX, centerY) {
       prompt_strength: scaleupRound((scaleUpPreserve ? 0.15 : 0.33) - getPromptStrengthModifier(origRequest)),
       num_inference_steps: stepsToUse(origRequest.num_inference_steps, isModelFlux(desiredModelName(origRequest)), isModelTurbo(desiredModelName(origRequest), origRequest.use_lora_model), isModelXl(desiredModelName(origRequest))),
       num_outputs: 1,
+      output_format: outputFormatField.value,
       use_vae_model: desiredVaeName(origRequest),
       use_text_encoder_model: desiredTextEncoderName(origRequest),
       use_stable_diffusion_model: desiredModelName(origRequest),

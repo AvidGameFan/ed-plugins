@@ -1,7 +1,7 @@
 /***
  * 
  * Make Very Similar Images Plugin for Easy Diffusion
- * v.1.3.4, last updated: 9/12/2026
+ * v.1.3.5, last updated: 12/13/2026
  * By Gary W.
  * 
  * Similar to the original "Make Similar Images" plugin to make images somewhat similar to the original,
@@ -285,6 +285,7 @@ function onMakeVerySimilarClick(origRequest, image) {
 
   const newTaskRequest = modifyCurrentRequest(origRequest, {
     num_outputs: 1,
+    output_format: outputFormatField.value,  //a loaded JPEG's format must not override the UI setting
 
     num_inference_steps: stepsToUse(origRequest.num_inference_steps, isFlux, isTurbo, isXl, isLightning),
     //large resolutions combined with large steps can cause an error

@@ -1,6 +1,6 @@
 /**
  * OutpaintIt
- * v.1.8.13, last updated: 10/26/2026
+ * v.1.8.14, last updated: 12/13/2026
  * By Gary W.
  * 
  * A simple outpatining approach.  5 buttons are added with this one file.
@@ -232,6 +232,7 @@ function outpaintGetTaskRequest(origRequest, image, widen, all=false) {
     //num_inference_steps: Math.max(parseInt(origRequest.num_inference_steps), 50),  //DDIM may require more steps for better results
     //num_inference_steps: (isTurbo)? 10 : parseInt(origRequest.num_inference_steps) ),
     num_outputs: 1,
+    output_format: outputFormatField.value,  //a loaded JPEG's format must not override the UI setting
     use_vae_model: desiredVaeName(origRequest),
     use_text_encoder_model : desiredTextEncoderName(origRequest),
     clip_skip: desiredClipSkip(origRequest),
