@@ -1,7 +1,7 @@
 /* 
  * LLM Prompt Generator Plugin
  *
- * v.1.2.6, last updated: 2/21/2026
+ * v.1.3.0 last updated: 12/12/2026
  * By Gary W.
  *
  * Free to use with the CMDR2 Stable Diffusion UI.
@@ -290,8 +290,29 @@ var LLMSettings = {
         return /flux|lyhAnime_kor|chroma|sd3|qwen|krea/i.test(modelName);
       }
     const commonInstructions = ` Focus on visual elements and avoid extraneous information. 
-Keep to a a consistent style and avoid multiple styles; only choose one of anime, octane render, realistic, photographic, painterly, or other such core style. 
+Keep to a consistent style and avoid multiple styles.
 Keep prompts concise but detailed. Do not include any other text than the prompt. Do not explain your reasoning or display your thought process - only include the prompt. `;
+    const variationStyles = [
+        'keep the original artistic style',
+        'keep the original artistic style',  //inserted duplicate to increase probability of selection
+        'anime',
+        'octane render',
+        'realistic',
+        'photographic',
+        'painterly',
+        'illustration',
+        'comic',
+        'oil painting with visual brushstrokes',
+        'digital painting'
+    ];
+
+    function randomVariationStyle() {
+        const style = variationStyles[Math.floor(Math.random() * variationStyles.length)];
+        return style === 'keep the original artistic style'
+            ? 'Keep the original artistic style.'
+            : `Use ${style} as the artistic style.`;
+    }
+
     // Prompt type configurations
     const promptTypes = {
         enhance: {
@@ -317,12 +338,12 @@ Generate creative, descriptive prompts that include artistic terms, lighting, co
             waitName: 'Varying',
             description: 'Create creative variations with somewhat different artistic directions',
             systemPrompt: `You are an expert at creating creative variations of AI image generation prompts. 
-Your goal is to take an existing prompt and create a slightly different prompt that explores alternative artistic directions, styles, compositions, or interpretations.
-Or, change the subject and use the same artistic style. Do not change all elements of the prompt, just make it slightly different. Maintain most elements of the original prompt.`
+Your goal is to take an existing prompt and create a slightly different prompt. Follow the specified artistic style.
+Do not change all elements of the prompt, just make it slightly different. Maintain most elements of the original prompt.`
                 + commonInstructions,
             userPromptTemplate: (currentPrompt) => 
                 `Create a creative variation of this image prompt. Make it somewhat different while maintaining artistic quality: "${currentPrompt}"
-Think about: different art styles, alternative lighting, new compositions, different moods, creative reinterpretations, or artistic techniques.`,
+${randomVariationStyle()}`,
             temperature: 0.9,
             requiresInput: true
         },
@@ -331,14 +352,14 @@ Think about: different art styles, alternative lighting, new compositions, diffe
             waitName: 'Differentiating',
             description: 'Create creative, large variations with different artistic directions',
             systemPrompt: `You are an expert at creating creative variations of AI image generation prompts. 
-Your goal is to take an existing prompt and create a NEW, DIFFERENT prompt that explores alternative artistic directions, styles, compositions, or interpretations.
+Your goal is to take an existing prompt and create a NEW, DIFFERENT prompt. Follow the specified artistic style.
 Consider, what is the character?  What is the character doing and interacting with? 
-Be creative and divergent - change the mood, style, lighting, composition, artistic approach, or subject interpretation. Or, change the subject and use the same artistic style.
+Be creative and divergent - change the mood, lighting, composition, or subject interpretation.
 Not all elements need to be changed - sometimes it's better to change only one or two elements to create a new and interesting variation.`
                 + commonInstructions,
             userPromptTemplate: (currentPrompt) => 
                 `Create a creative variation of this image prompt. Make it significantly different while maintaining artistic quality: "${currentPrompt}"
-Think about: different art styles, alternative lighting, new compositions, different moods, creative reinterpretations, or artistic techniques.`,
+${randomVariationStyle()}`,
             temperature: 0.9,
             requiresInput: true
         },
