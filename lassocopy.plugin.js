@@ -1,6 +1,6 @@
 /* Lasso Copy/Paste Plugin
 
- v. 1.1.2, last updated: 12/12/2026
+ v. 1.1.4, last updated: 12/13/2026
  By Gary W. using CoPilot/Claude Sonnet 5.5
 
  Free to use with the CMDR2 Stable Diffusion UI, Easy Diffusion.
@@ -220,7 +220,9 @@ while the selection is floating. Placing is undoable like any other stroke.
 				}
 			} else if (editor._lassoLive && editor._lassoMode === 'select' && editor._lassoPath) {
 				editor._lassoFloat = captureSelection(editor, editor._lassoPath)
-				if (editor._lassoFloat) editor._lassoPos = { x: x, y: y }
+				// touchend carries no coordinates, so x,y can be off-canvas; the last outline point is always valid.
+				var last = editor._lassoPath[editor._lassoPath.length - 1]
+				if (editor._lassoFloat) editor._lassoPos = { x: last.x, y: last.y }
 			}
 			editor._lassoPath = null
 			editor._lassoMode = null
@@ -296,6 +298,15 @@ while the selection is floating. Placing is undoable like any other stroke.
 			if (!floating()) return
 			editor._lassoPos = toCanvasCoords(editor, e)
 			renderFloating(editor)
+		})
+
+		// Touch/pen contact does not fire mousemove, so follow touches too
+		;['touchstart', 'touchmove'].forEach(function(type) {
+			container.addEventListener(type, function(e) {
+				if (!floating() || !e.touches || !e.touches[0]) return
+				editor._lassoPos = toCanvasCoords(editor, e.touches[0])
+				renderFloating(editor)
+			}, true)
 		})
 
 		// Wheel rotates; Ctrl + wheel scales
