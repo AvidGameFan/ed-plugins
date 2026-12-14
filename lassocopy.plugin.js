@@ -1,6 +1,6 @@
 /* Lasso Copy/Paste Plugin
 
- v. 1.1.0, last updated: 10/30/2026
+ v. 1.1.2, last updated: 12/12/2026
  By Gary W. using CoPilot/Claude Sonnet 5.5
 
  Free to use with the CMDR2 Stable Diffusion UI, Easy Diffusion.
@@ -242,6 +242,7 @@ while the selection is floating. Placing is undoable like any other stroke.
 		var optionElement = document.createElement('div')
 		optionHolder.appendChild(optionElement)
 		section.initElement(optionElement, 'lasso')
+		optionElement.title = 'Lasso: Rotate with the mouse wheel or [ and ] (hold Shift for fine steps). Scale with Ctrl + mouse wheel or - and =/+.'
 		optionElement.addEventListener('click', function() {
 			editor.selectOption('tool', section.options.indexOf('lasso'))
 		})
